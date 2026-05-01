@@ -1,0 +1,8 @@
+{
+  "name": "akl-frontends",
+  "private": true,
+  "workspaces": ["apps/*"],
+  "scripts": {
+    "install:all": "npm install"
+  }
+}
