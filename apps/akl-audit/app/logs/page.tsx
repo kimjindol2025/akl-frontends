@@ -75,6 +75,13 @@ export default function LogsPage() {
   const [filterAction, setFilterAction]   = useState('');
   const [filterResource, setFilterResource] = useState('');
 
+  // URL ?service= 파라미터로 초기 필터 설정
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const svc = q.get('service');
+    if (svc) setFilterService(svc);
+  }, []);
+
   const fetchData = useCallback(() => {
     const headers = { Authorization: `Bearer ${getToken()}` };
     Promise.all([
