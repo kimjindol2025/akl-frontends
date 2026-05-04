@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
 const ACCENT = '#ef4444';
@@ -16,7 +16,15 @@ const labelStyle: React.CSSProperties = {
 
 export default function LoginPage() {
   const router = useRouter();
+  const [isMobile, setIsMobile] = useState(false);
   const [tab, setTab] = useState<'login' | 'register'>('login');
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -80,8 +88,8 @@ export default function LoginPage() {
 
   return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', backgroundColor: '#0d1829' }}>
-      <div style={{ backgroundColor: '#162035', border: '1px solid #1e3050', borderRadius: '12px', padding: '40px', width: '100%', maxWidth: '400px' }}>
-        <h1 style={{ margin: '0 0 4px 0', fontSize: '22px', fontWeight: 700, color: '#e2e8f0' }}>AKL Admin</h1>
+      <div style={{ backgroundColor: '#162035', border: '1px solid #1e3050', borderRadius: '12px', padding: isMobile ? '24px 16px' : '40px', width: '100%', maxWidth: isMobile ? '90vw' : '400px' }}>
+        <h1 style={{ margin: '0 0 4px 0', fontSize: isMobile ? '18px' : '22px', fontWeight: 700, color: '#e2e8f0' }}>AKL Admin</h1>
         <p style={{ margin: '0 0 24px 0', color: '#64748b', fontSize: '13px' }}>AKL Suite</p>
 
         <div style={{ display: 'flex', marginBottom: '28px', borderBottom: '1px solid #1e3050' }}>
@@ -90,7 +98,7 @@ export default function LoginPage() {
               flex: 1, padding: '10px', background: 'none', border: 'none',
               borderBottom: tab === t ? `2px solid ${ACCENT}` : '2px solid transparent',
               color: tab === t ? ACCENT : '#64748b',
-              fontSize: '14px', fontWeight: tab === t ? 600 : 400,
+              fontSize: isMobile ? '12px' : '14px', fontWeight: tab === t ? 600 : 400,
               cursor: 'pointer', marginBottom: '-1px',
             }}>
               {t === 'login' ? '로그인' : '회원가입'}
@@ -151,7 +159,7 @@ export default function LoginPage() {
           </form>
         )}
 
-        <div style={{ marginTop: '20px', padding: '12px', background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.2)', borderRadius: '8px', fontSize: '12px', color: '#94a3b8', textAlign: 'center' }}>
+        <div style={{ marginTop: '20px', padding: '12px', background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.2)', borderRadius: '8px', fontSize: isMobile ? '11px' : '12px', color: '#94a3b8', textAlign: 'center' }}>
           <div style={{ fontWeight: 600, color: '#6366f1', marginBottom: '6px' }}>테스트 계정</div>
           <div>admin@akl.kr / admin1234 (관리자)</div>
           <div>user@akl.kr / user1234 (일반)</div>
