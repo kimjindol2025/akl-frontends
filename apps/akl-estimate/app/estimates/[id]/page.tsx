@@ -50,11 +50,19 @@ export default function EstimateDetailPage() {
   const params = useParams();
   const id = params.id as string;
 
+  const [isMobile, setIsMobile] = useState(false);
   const [estimate, setEstimate] = useState<Estimate | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [statusUpdating, setStatusUpdating] = useState(false);
   const [statusError, setStatusError] = useState('');
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   const getToken = () => {
     try {
@@ -128,7 +136,7 @@ export default function EstimateDetailPage() {
     return (
       <div style={{ display: 'flex', minHeight: '100vh' }}>
         <Sidebar />
-        <main style={{ flex: 1, padding: '32px' }}>
+        <main style={{ flex: 1, padding: isMobile ? '16px' : '32px' }}>
           <p style={{ color: '#94a3b8' }}>불러오는 중...</p>
         </main>
       </div>
@@ -139,7 +147,7 @@ export default function EstimateDetailPage() {
     return (
       <div style={{ display: 'flex', minHeight: '100vh' }}>
         <Sidebar />
-        <main style={{ flex: 1, padding: '32px' }}>
+        <main style={{ flex: 1, padding: isMobile ? '16px' : '32px' }}>
           <p style={{ color: '#ef4444' }}>{error || '견적을 찾을 수 없습니다.'}</p>
         </main>
       </div>
@@ -151,9 +159,9 @@ export default function EstimateDetailPage() {
   return (
     <div style={{ display: 'flex', minHeight: '100vh' }}>
       <Sidebar />
-      <main style={{ flex: 1, padding: '32px', overflow: 'auto' }}>
+      <main style={{ flex: 1, padding: isMobile ? '16px' : '32px', overflow: 'auto' }}>
         {/* 헤더 */}
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '24px' }}>
+        <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', alignItems: isMobile ? 'flex-start' : 'flex-start', justifyContent: 'space-between', marginBottom: '24px', gap: isMobile ? '12px' : '0' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
             <button
               onClick={() => router.push('/estimates')}
@@ -170,7 +178,7 @@ export default function EstimateDetailPage() {
               뒤로
             </button>
             <div>
-              <h2 style={{ fontSize: '22px', fontWeight: '700', color: '#e2e8f0' }}>{estimate.title}</h2>
+              <h2 style={{ fontSize: isMobile ? '18px' : '22px', fontWeight: '700', color: '#e2e8f0' }}>{estimate.title}</h2>
               <p style={{ fontSize: '13px', color: '#94a3b8', marginTop: '4px' }}>
                 생성일: {estimate.createdAt ? new Date(estimate.createdAt).toLocaleDateString('ko-KR') : '-'}
                 {estimate.customerId && ` | 고객 ID: ${estimate.customerId}`}
@@ -204,11 +212,12 @@ export default function EstimateDetailPage() {
               padding: '16px 20px',
               marginBottom: '20px',
               display: 'flex',
-              alignItems: 'center',
+              flexDirection: isMobile ? 'column' : 'row',
+              alignItems: isMobile ? 'stretch' : 'center',
               gap: '12px',
             }}
           >
-            <span style={{ fontSize: '13px', color: '#94a3b8' }}>상태 변경:</span>
+            <span style={{ fontSize: '13px', color: '#94a3b8', flexShrink: 0 }}>상태 변경:</span>
             {nextStatuses.map((status) => (
               <button
                 key={status}
@@ -223,6 +232,7 @@ export default function EstimateDetailPage() {
                   fontSize: '13px',
                   fontWeight: '600',
                   cursor: statusUpdating ? 'not-allowed' : 'pointer',
+                  flex: isMobile ? 1 : 'auto',
                 }}
               >
                 {STATUS_LABELS[status] ?? status}으로 변경
@@ -297,25 +307,25 @@ export default function EstimateDetailPage() {
             backgroundColor: '#162035',
             border: '1px solid #1e3050',
             borderRadius: '12px',
-            padding: '20px 24px',
+            padding: isMobile ? '16px 20px' : '20px 24px',
           }}
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', alignItems: 'flex-end' }}>
-            <div style={{ display: 'flex', gap: '48px' }}>
+            <div style={{ display: 'flex', gap: isMobile ? '24px' : '48px', width: '100%', justifyContent: 'flex-end' }}>
               <span style={{ fontSize: '14px', color: '#94a3b8' }}>소계</span>
-              <span style={{ fontSize: '14px', color: '#e2e8f0', minWidth: '120px', textAlign: 'right' }}>
+              <span style={{ fontSize: '14px', color: '#e2e8f0', minWidth: isMobile ? '100px' : '120px', textAlign: 'right' }}>
                 ₩{computedSubtotal.toLocaleString('ko-KR')}
               </span>
             </div>
-            <div style={{ display: 'flex', gap: '48px' }}>
+            <div style={{ display: 'flex', gap: isMobile ? '24px' : '48px', width: '100%', justifyContent: 'flex-end' }}>
               <span style={{ fontSize: '14px', color: '#94a3b8' }}>세금 (10%)</span>
-              <span style={{ fontSize: '14px', color: '#e2e8f0', minWidth: '120px', textAlign: 'right' }}>
+              <span style={{ fontSize: '14px', color: '#e2e8f0', minWidth: isMobile ? '100px' : '120px', textAlign: 'right' }}>
                 ₩{computedTax.toLocaleString('ko-KR')}
               </span>
             </div>
-            <div style={{ display: 'flex', gap: '48px', borderTop: '1px solid #1e3050', paddingTop: '10px' }}>
+            <div style={{ display: 'flex', gap: isMobile ? '24px' : '48px', borderTop: '1px solid #1e3050', paddingTop: '10px', width: '100%', justifyContent: 'flex-end' }}>
               <span style={{ fontSize: '15px', fontWeight: '700', color: '#e2e8f0' }}>합계</span>
-              <span style={{ fontSize: '20px', fontWeight: '700', color: '#6366f1', minWidth: '120px', textAlign: 'right' }}>
+              <span style={{ fontSize: isMobile ? '18px' : '20px', fontWeight: '700', color: '#6366f1', minWidth: isMobile ? '100px' : '120px', textAlign: 'right' }}>
                 ₩{computedTotal.toLocaleString('ko-KR')}
               </span>
             </div>
