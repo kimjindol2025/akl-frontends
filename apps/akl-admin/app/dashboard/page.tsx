@@ -17,20 +17,22 @@ interface ServiceStatus {
   url?: string;
 }
 
-function StatCard({ label, value }: { label: string; value: number | undefined }) {
+function StatCard({ label, value, isMobile }: { label: string; value: number | undefined; isMobile: boolean }) {
   return (
     <div
       style={{
         backgroundColor: '#162035',
         border: '1px solid #1e3050',
         borderRadius: '10px',
-        padding: '20px 24px',
-        flex: '1',
-        minWidth: '140px',
+        padding: isMobile ? '16px' : '20px 24px',
+        flex: isMobile ? '1 1 calc(50% - 8px)' : '1',
+        minWidth: isMobile ? '0' : '140px',
       }}
     >
-      <div style={{ fontSize: '13px', color: '#94a3b8', marginBottom: '8px' }}>{label}</div>
-      <div style={{ fontSize: '28px', fontWeight: '700', color: '#e2e8f0' }}>
+      <div style={{ fontSize: isMobile ? '11px' : '13px', color: '#94a3b8', marginBottom: '8px' }}>
+        {label}
+      </div>
+      <div style={{ fontSize: isMobile ? '22px' : '28px', fontWeight: '700', color: '#e2e8f0' }}>
         {value ?? '-'}
       </div>
     </div>
@@ -62,6 +64,14 @@ export default function DashboardPage() {
   const [services, setServices] = useState<ServiceStatus[]>([]);
   const [statsError, setStatsError] = useState('');
   const [servicesError, setServicesError] = useState('');
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   useEffect(() => {
     const raw = localStorage.getItem('akl_session');
@@ -84,13 +94,22 @@ export default function DashboardPage() {
 
   return (
     <AuthGuard>
-      <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#0d1829' }}>
+      <div style={{
+        display: 'flex',
+        flexDirection: isMobile ? 'column' : 'row',
+        minHeight: '100vh',
+        backgroundColor: '#0d1829',
+      }}>
         <Sidebar />
-        <main style={{ flex: 1, padding: '32px' }}>
+        <main style={{
+          flex: 1,
+          padding: isMobile ? '16px' : '32px',
+          overflowY: 'auto',
+        }}>
           <h1
             style={{
-              margin: '0 0 24px 0',
-              fontSize: '22px',
+              margin: '0 0 20px 0',
+              fontSize: isMobile ? '18px' : '22px',
               fontWeight: '700',
               color: '#e2e8f0',
             }}
@@ -99,11 +118,11 @@ export default function DashboardPage() {
           </h1>
 
           {/* Stats */}
-          <section style={{ marginBottom: '32px' }}>
+          <section style={{ marginBottom: '24px' }}>
             <h2
               style={{
-                margin: '0 0 16px 0',
-                fontSize: '14px',
+                margin: '0 0 12px 0',
+                fontSize: isMobile ? '12px' : '14px',
                 fontWeight: '600',
                 color: '#94a3b8',
                 textTransform: 'uppercase',
@@ -115,11 +134,11 @@ export default function DashboardPage() {
             {statsError ? (
               <div style={{ color: '#f87171', fontSize: '14px' }}>{statsError}</div>
             ) : (
-              <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
-                <StatCard label="유저" value={stats?.users} />
-                <StatCard label="딜" value={stats?.deals} />
-                <StatCard label="견적" value={stats?.quotes} />
-                <StatCard label="티켓" value={stats?.tickets} />
+              <div style={{ display: 'flex', gap: isMobile ? '8px' : '16px', flexWrap: 'wrap' }}>
+                <StatCard label="유저" value={stats?.users} isMobile={isMobile} />
+                <StatCard label="딜" value={stats?.deals} isMobile={isMobile} />
+                <StatCard label="견적" value={stats?.quotes} isMobile={isMobile} />
+                <StatCard label="티켓" value={stats?.tickets} isMobile={isMobile} />
               </div>
             )}
           </section>
@@ -128,8 +147,8 @@ export default function DashboardPage() {
           <section>
             <h2
               style={{
-                margin: '0 0 16px 0',
-                fontSize: '14px',
+                margin: '0 0 12px 0',
+                fontSize: isMobile ? '12px' : '14px',
                 fontWeight: '600',
                 color: '#94a3b8',
                 textTransform: 'uppercase',
@@ -141,91 +160,124 @@ export default function DashboardPage() {
             {servicesError ? (
               <div style={{ color: '#f87171', fontSize: '14px' }}>{servicesError}</div>
             ) : (
-              <div
-                style={{
-                  backgroundColor: '#162035',
-                  border: '1px solid #1e3050',
-                  borderRadius: '10px',
-                  overflow: 'hidden',
-                }}
-              >
+              <div>
                 {services.length === 0 ? (
-                  <div style={{ padding: '20px', color: '#94a3b8', fontSize: '14px' }}>
+                  <div style={{
+                    padding: '20px',
+                    color: '#94a3b8',
+                    fontSize: '14px',
+                    backgroundColor: '#162035',
+                    borderRadius: '10px',
+                    border: '1px solid #1e3050',
+                  }}>
                     데이터 없음
                   </div>
+                ) : isMobile ? (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    {services.map((svc, i) => (
+                      <div
+                        key={i}
+                        style={{
+                          backgroundColor: '#162035',
+                          border: '1px solid #1e3050',
+                          borderRadius: '8px',
+                          padding: '12px 16px',
+                        }}
+                      >
+                        <div style={{ fontSize: '13px', fontWeight: '600', color: '#e2e8f0', marginBottom: '6px' }}>
+                          {svc.name}
+                        </div>
+                        {svc.url && (
+                          <div style={{ fontSize: '11px', color: '#94a3b8', marginBottom: '6px', wordBreak: 'break-all' }}>
+                            {svc.url}
+                          </div>
+                        )}
+                        <StatusBadge status={svc.status} />
+                      </div>
+                    ))}
+                  </div>
                 ) : (
-                  <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                    <thead>
-                      <tr style={{ borderBottom: '1px solid #1e3050' }}>
-                        <th
-                          style={{
-                            padding: '12px 20px',
-                            textAlign: 'left',
-                            fontSize: '12px',
-                            color: '#94a3b8',
-                            fontWeight: '600',
-                          }}
-                        >
-                          서비스명
-                        </th>
-                        <th
-                          style={{
-                            padding: '12px 20px',
-                            textAlign: 'left',
-                            fontSize: '12px',
-                            color: '#94a3b8',
-                            fontWeight: '600',
-                          }}
-                        >
-                          URL
-                        </th>
-                        <th
-                          style={{
-                            padding: '12px 20px',
-                            textAlign: 'left',
-                            fontSize: '12px',
-                            color: '#94a3b8',
-                            fontWeight: '600',
-                          }}
-                        >
-                          상태
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {services.map((svc, i) => (
-                        <tr
-                          key={i}
-                          style={{
-                            borderBottom:
-                              i < services.length - 1 ? '1px solid #1e3050' : 'none',
-                          }}
-                        >
-                          <td
+                  <div
+                    style={{
+                      backgroundColor: '#162035',
+                      border: '1px solid #1e3050',
+                      borderRadius: '10px',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                      <thead>
+                        <tr style={{ borderBottom: '1px solid #1e3050' }}>
+                          <th
                             style={{
-                              padding: '14px 20px',
-                              fontSize: '14px',
-                              color: '#e2e8f0',
-                            }}
-                          >
-                            {svc.name}
-                          </td>
-                          <td
-                            style={{
-                              padding: '14px 20px',
-                              fontSize: '13px',
+                              padding: '12px 20px',
+                              textAlign: 'left',
+                              fontSize: '12px',
                               color: '#94a3b8',
+                              fontWeight: '600',
                             }}
                           >
-                            {svc.url ?? '-'}
-                          </td>
-                          <td style={{ padding: '14px 20px' }}>
-                            <StatusBadge status={svc.status} />
-                          </td>
+                            서비스명
+                          </th>
+                          <th
+                            style={{
+                              padding: '12px 20px',
+                              textAlign: 'left',
+                              fontSize: '12px',
+                              color: '#94a3b8',
+                              fontWeight: '600',
+                            }}
+                          >
+                            URL
+                          </th>
+                          <th
+                            style={{
+                              padding: '12px 20px',
+                              textAlign: 'left',
+                              fontSize: '12px',
+                              color: '#94a3b8',
+                              fontWeight: '600',
+                            }}
+                          >
+                            상태
+                          </th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {services.map((svc, i) => (
+                          <tr
+                            key={i}
+                            style={{
+                              borderBottom:
+                                i < services.length - 1 ? '1px solid #1e3050' : 'none',
+                            }}
+                          >
+                            <td
+                              style={{
+                                padding: '14px 20px',
+                                fontSize: '14px',
+                                color: '#e2e8f0',
+                              }}
+                            >
+                              {svc.name}
+                            </td>
+                            <td
+                              style={{
+                                padding: '14px 20px',
+                                fontSize: '13px',
+                                color: '#94a3b8',
+                              }}
+                            >
+                              {svc.url ?? '-'}
+                            </td>
+                            <td style={{ padding: '14px 20px' }}>
+                              <StatusBadge status={svc.status} />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 )}
               </div>
             )}
