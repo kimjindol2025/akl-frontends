@@ -11,6 +11,14 @@ export default function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const [userName, setUserName] = useState('');
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   useEffect(() => {
     const raw = localStorage.getItem('akl_session');
@@ -40,7 +48,7 @@ export default function Sidebar() {
         minHeight: '100vh',
         backgroundColor: '#162035',
         borderRight: '1px solid #1e3050',
-        display: 'flex',
+        display: isMobile ? 'none' : 'flex',
         flexDirection: 'column',
         padding: '24px 0',
         flexShrink: 0,

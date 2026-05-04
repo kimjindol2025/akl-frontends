@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter, usePathname } from 'next/navigation';
+import { useRouter, usePathname, useEffect, useState } from 'next/navigation';
 
 const NAV_ITEMS = [
   { label: '대시보드', href: '/dashboard' },
@@ -10,6 +10,14 @@ const NAV_ITEMS = [
 export default function Sidebar() {
   const router = useRouter();
   const pathname = usePathname();
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   const handleLogout = () => {
     localStorage.removeItem('akl_session');
@@ -23,7 +31,7 @@ export default function Sidebar() {
         minHeight: '100vh',
         backgroundColor: '#162035',
         borderRight: '1px solid #1e3050',
-        display: 'flex',
+        display: isMobile ? 'none' : 'flex',
         flexDirection: 'column',
         padding: '0',
         flexShrink: 0,
