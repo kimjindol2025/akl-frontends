@@ -1,0 +1,20 @@
+FREEDOC {
+  version: 1
+  spec: "2026-05"
+}
+
+IDENTITY {
+  what: akl-frontends
+  domain: akl-platform
+  lang: nodejs
+}
+
+POSITION {
+  status: in_progress
+  current: production
+}
+
+MAP {
+  entry: index.js
+}
+
